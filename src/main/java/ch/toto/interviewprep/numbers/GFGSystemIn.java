@@ -1,10 +1,11 @@
 package ch.toto.interviewprep.numbers;
 
-import java.util.*;
+import java.util.Scanner;
+
 // Driver Class
 class GFGSystemIn {
     // Main Function
-    public static void main(String[] args)
+    static void main(String[] ignoredArgs)
     {
         // Scanner class with System.in
         Scanner sc = new Scanner(System.in);
