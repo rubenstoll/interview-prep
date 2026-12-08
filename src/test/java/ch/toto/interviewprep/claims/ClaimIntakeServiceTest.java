@@ -1,8 +1,5 @@
 package ch.toto.interviewprep.claims;
 
-import ch.toto.interviewprep.claims.Claim;
-import ch.toto.interviewprep.claims.ClaimIntakeService;
-import ch.toto.interviewprep.claims.PartnerClient;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;

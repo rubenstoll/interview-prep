@@ -1,7 +1,5 @@
 package ch.toto.interviewprep.claims;
 
-import ch.toto.interviewprep.claims.ClaimController;
-import ch.toto.interviewprep.claims.ClaimIntakeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
