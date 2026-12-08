@@ -1,5 +1,8 @@
-package com.example.review.claims;
+package ch.toto.interviewprep.claims;
 
+import ch.toto.interviewprep.claims.Claim;
+import ch.toto.interviewprep.claims.ClaimIntakeService;
+import ch.toto.interviewprep.claims.PartnerClient;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -18,8 +21,10 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class ClaimIntakeServiceTest {
 
-    @Mock PartnerClient partner;
-    @InjectMocks ClaimIntakeService service;
+    @Mock
+    PartnerClient partner;
+    @InjectMocks
+    ClaimIntakeService service;
 
     @ParameterizedTest
     @CsvSource({

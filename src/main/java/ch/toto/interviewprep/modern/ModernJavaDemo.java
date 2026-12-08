@@ -1,4 +1,4 @@
-package com.example.review.modern;
+package ch.toto.interviewprep.modern;
 
 import java.math.BigDecimal;
 import java.util.List;

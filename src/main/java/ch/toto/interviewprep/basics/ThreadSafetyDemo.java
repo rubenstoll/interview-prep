@@ -1,4 +1,4 @@
-package com.example.review.basics;
+package ch.toto.interviewprep.basics;
 
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;

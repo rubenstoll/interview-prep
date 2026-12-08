@@ -1,4 +1,4 @@
-package com.example.review.claims;
+package ch.toto.interviewprep.claims;
 
 import org.springframework.stereotype.Service;
 

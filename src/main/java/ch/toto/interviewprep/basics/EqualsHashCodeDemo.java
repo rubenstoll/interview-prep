@@ -1,4 +1,4 @@
-package com.example.review.basics;
+package ch.toto.interviewprep.basics;
 
 import java.util.HashSet;
 import java.util.Objects;

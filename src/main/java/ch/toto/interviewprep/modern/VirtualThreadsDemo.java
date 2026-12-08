@@ -1,4 +1,4 @@
-package com.example.review.modern;
+package ch.toto.interviewprep.modern;
 
 import java.time.Duration;
 import java.util.concurrent.ExecutorService;

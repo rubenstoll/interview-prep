@@ -1,4 +1,4 @@
-package com.example.review.tx;
+package ch.toto.interviewprep.tx;
 
 import jakarta.persistence.*;
 

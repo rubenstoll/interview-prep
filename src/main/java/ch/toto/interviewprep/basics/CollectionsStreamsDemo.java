@@ -1,4 +1,4 @@
-package com.example.review.basics;
+package ch.toto.interviewprep.basics;
 
 import java.math.BigDecimal;
 import java.util.*;

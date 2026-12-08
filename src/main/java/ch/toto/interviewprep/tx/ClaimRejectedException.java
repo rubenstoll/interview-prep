@@ -1,4 +1,4 @@
-package com.example.review.tx;
+package ch.toto.interviewprep.tx;
 
 /** A CHECKED exception. */
 public class ClaimRejectedException extends Exception {

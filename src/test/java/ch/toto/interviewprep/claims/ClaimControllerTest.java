@@ -1,5 +1,7 @@
-package com.example.review.claims;
+package ch.toto.interviewprep.claims;
 
+import ch.toto.interviewprep.claims.ClaimController;
+import ch.toto.interviewprep.claims.ClaimIntakeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -12,7 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Web layer only: routing, validation, status codes. */
-class ClaimControllerTest {
+class
+ClaimControllerTest {
 
     MockMvc mvc;
 

@@ -1,4 +1,4 @@
-package com.example.review.claims;
+package ch.toto.interviewprep.claims;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
