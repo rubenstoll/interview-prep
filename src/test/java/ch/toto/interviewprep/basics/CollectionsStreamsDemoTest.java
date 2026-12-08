@@ -29,7 +29,7 @@ class CollectionsStreamsDemoTest {
         Map<CollectionsStreamsDemo.Status, BigDecimal> result = CollectionsStreamsDemo.totalByStatus(claims);
         assertThat(result).isNotEmpty();
         // list has been reduced grouped by status and values added. Two statuses exist, add the claim amount
-        assertThat(result).size().isEqualTo(3);
+        assertThat(result).size().isEqualTo(2);
 
     }
 }
