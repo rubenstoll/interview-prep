@@ -104,6 +104,62 @@ Inside a transaction, changes to a managed entity are saved automatically on flu
 - **Optimistic locking:** a `@Version` field detects conflicting updates.
 - **Pessimistic locking:** `@Lock(LockModeType.PESSIMISTIC_WRITE)` locks rows in the database.
 
+### `@Transactional` example
+
+Runnable code is in `ch.toto.interviewprep.tx` (`ClaimService`, `AuditService`).
+
+```java
+@Service
+public class ClaimService {
+
+    // Unchecked exception: the whole transaction rolls back, nothing is saved.
+    @Transactional
+    public void saveThenRuntimeException(String ref) {
+        repository.save(new ClaimEntity(ref));
+        throw new IllegalStateException("boom");
+    }
+
+    // Checked exception: commits by default, so the row IS saved.
+    @Transactional
+    public void saveThenCheckedException(String ref) throws ClaimRejectedException {
+        repository.save(new ClaimEntity(ref));
+        throw new ClaimRejectedException("rejected");
+    }
+
+    // rollbackFor makes the checked exception roll back too.
+    @Transactional(rollbackFor = ClaimRejectedException.class)
+    public void saveThenCheckedWithRollbackFor(String ref) throws ClaimRejectedException { ... }
+
+    // Self-invocation: this.xxx() bypasses the proxy, so there is no transaction.
+    public void selfInvocation(String ref) {
+        saveThenRuntimeException(ref);
+    }
+
+    // The audit row commits in its own transaction, the claim row rolls back.
+    @Transactional
+    public void auditThenFail(String ref) {
+        repository.save(new ClaimEntity(ref));
+        auditService.audit(ref);              // REQUIRES_NEW
+        throw new IllegalStateException("boom");
+    }
+}
+
+@Service
+public class AuditService {
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void audit(String reference) { repository.save(new ClaimEntity("AUDIT-" + reference)); }
+}
+```
+
+| Method | Row saved? | Why |
+| --- | --- | --- |
+| `saveThenRuntimeException` | No | Unchecked exception rolls back |
+| `saveThenCheckedException` | Yes | Checked exceptions commit by default |
+| `saveThenCheckedWithRollbackFor` | No | `rollbackFor` overrides the default |
+| `selfInvocation` | Yes | No proxy, so no transaction (each `save` commits alone) |
+| `auditThenFail` | Audit row only | `REQUIRES_NEW` commits independently |
+| `catchInnerFailure` | No | Inner `REQUIRED` marks the shared transaction rollback-only; catching does not undo that |
+
 ## Common interview questions
 
 | Question | Short answer |

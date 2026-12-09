@@ -14,6 +14,12 @@ public class ClaimService {
         this.auditService = auditService;
     }
 
+    /** Happy path: commits when the method returns normally. */
+    @Transactional
+    public ClaimEntity register(String ref) {
+        return repository.save(new ClaimEntity(ref));
+    }
+
     @Transactional
     public void saveThenRuntimeException(String ref) {
         repository.save(new ClaimEntity(ref));

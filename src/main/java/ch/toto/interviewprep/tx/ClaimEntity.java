@@ -3,9 +3,7 @@ package ch.toto.interviewprep.tx;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
-import lombok.Getter;
 
-@Getter
 @Entity
 public class ClaimEntity {
     @Id
@@ -19,5 +17,10 @@ public class ClaimEntity {
     public ClaimEntity(String reference) {
         this.reference = reference;
     }
+
+    // Explicit getters: Lombok's annotation processor does not run with the current Maven setup (Java 25).
+    public Long getId() { return id; }
+
+    public String getReference() { return reference; }
 
 }
