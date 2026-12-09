@@ -4,7 +4,7 @@ Dec 9, 2026 · @Ruben Stoll
 
 ## The flow in one picture
 
-&#91;embedded content: GitOps flow · CI push, Argo CD pull\]
+![GitOps flow · CI push, Argo CD pull](images/gitops-process-cheatsheet.png)
 
 Git is the single source of truth: CI only builds and publishes, then writes the new image tag into the config repo. Argo CD, running in the cluster, pulls that change and applies it.
 
