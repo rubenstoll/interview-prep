@@ -384,6 +384,107 @@ argocd app set myapp-dev --sync-policy none
 - **RBAC and SSO**: map OpenShift groups to Argo CD roles in `spec.rbac` of the `ArgoCD` resource.
 - **Notifications**: Argo CD Notifications can post sync status to Slack, Teams or email.
 
+## Kubernetes on OpenShift: managing pods
+
+Argo CD applies Kubernetes objects. Kubernetes controllers then keep the pods in the state those objects describe.
+
+| Object | Role | Use for |
+| --- | --- | --- |
+| `Deployment` | Owns a ReplicaSet, which owns the pods. Handles rolling updates and rollback | Stateless apps (default choice) |
+| `StatefulSet` | Stable pod names and per-pod storage | Databases, brokers |
+| `Job` / `CronJob` | Run to completion, once or on a schedule | Migrations, batch |
+| `Service` | Stable virtual IP and DNS name in front of pods | Internal traffic |
+| `Route` | OpenShift ingress with TLS and a public host | External traffic |
+| `ConfigMap` / `Secret` | Config and credentials injected as env vars or files | All apps |
+| `HorizontalPodAutoscaler` | Scales replicas on CPU, memory or custom metrics | Variable load |
+| `PodDisruptionBudget` | Minimum pods kept during node drains and upgrades | Availability |
+| `ResourceQuota` / `LimitRange` | Caps per namespace and defaults per pod | Multi-tenant clusters |
+
+Use `Deployment`, not the older OpenShift `DeploymentConfig`, which is deprecated.
+
+### How a rollout works
+
+1. CI bumps the image tag in the config repo and Argo CD syncs the `Deployment`.
+2. The Deployment creates a new ReplicaSet with the new pod template.
+3. New pods start and must pass the readiness probe before they receive traffic.
+4. Old pods scale down as new ones become ready, within `maxSurge` and `maxUnavailable`.
+5. A failing readiness probe stalls the rollout, and the old pods keep serving.
+
+### Rollout strategy, probes, scaling
+
+```yaml
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }   # zero-downtime
+  template:
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: myapp
+          startupProbe:   { httpGet: { path: /actuator/health/liveness,  port: 8080 }, failureThreshold: 30, periodSeconds: 5 }
+          livenessProbe:  { httpGet: { path: /actuator/health/liveness,  port: 8080 }, periodSeconds: 10 }
+          readinessProbe: { httpGet: { path: /actuator/health/readiness, port: 8080 }, periodSeconds: 5 }
+          envFrom:
+            - configMapRef: { name: myapp-config }
+            - secretRef:    { name: myapp-secrets }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: myapp }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: myapp }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: myapp }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: myapp } }
+```
+
+With an HPA in place, leave `replicas` out of the Deployment in Git, or add `ignoreDifferences` for `/spec/replicas` in the Argo CD Application. Otherwise Argo CD and the autoscaler fight over the count.
+
+### Pod management commands
+
+```bash
+oc get pods -o wide -n myapp-dev                 # node, IP, status
+oc get rs,deploy -n myapp-dev                    # ReplicaSets per revision
+oc describe pod <pod>                            # events, probe results, OOM reason
+oc logs <pod> --previous                         # logs of the crashed container
+oc rsh <pod>                                     # shell in the pod
+oc debug deploy/myapp                            # debug copy of the pod
+oc scale deploy/myapp --replicas=0               # temporary; Argo CD selfHeal reverts it
+oc rollout restart deploy/myapp                  # new pods, same image
+oc rollout history deploy/myapp
+oc adm top pods -n myapp-dev                     # CPU and memory use
+oc get hpa,pdb -n myapp-dev
+```
+
+### Pod lifecycle and states
+
+| Status | Meaning | First check |
+| --- | --- | --- |
+| `Pending` | Not scheduled | Quota, node capacity, PVC binding, `oc describe pod` events |
+| `ContainerCreating` | Pulling image or mounting volumes | Pull secret, missing ConfigMap or Secret |
+| `Running` but not `Ready` | Readiness probe failing | Probe path and port, app startup time |
+| `CrashLoopBackOff` | Container keeps exiting | `oc logs --previous`, SCC and UID, memory limit |
+| `Terminating` stuck | Finalizer or long shutdown | `terminationGracePeriodSeconds`, SIGTERM handling |
+
+### Good defaults
+
+- Set requests and limits on every container. Quotas reject pods without them.
+- Run at least 2 replicas in prod, spread across nodes with `topologySpreadConstraints` or pod anti-affinity.
+- Use a `startupProbe` for slow JVM starts instead of a long liveness delay.
+- Handle SIGTERM and finish in-flight requests within the grace period.
+- Label everything with `app.kubernetes.io/name` and `app.kubernetes.io/version` for filtering and dashboards.
+
 ## OpenShift essentials
 
 ```bash
